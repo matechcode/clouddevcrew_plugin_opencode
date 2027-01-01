@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "@devcrew/opencode-plugin",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": false,
   "type": "module",
   "description": "Devcrew tasks, context and feedback inside OpenCode Desktop",
@@ -39,3 +39,4 @@
     "typescript": "^5.7.3"
   }
 }
+

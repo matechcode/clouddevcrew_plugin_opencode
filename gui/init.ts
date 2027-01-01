@@ -14,6 +14,7 @@ type Task = {
 
 export default plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")
+  const System = ctx.GetService("System")
   const Layout = ctx.GetService("Layout")
   const changed = ctx.CreateSignal()
 
@@ -26,6 +27,7 @@ export default plugin.defineWindow((ctx) => {
     tasks: [] as Task[],
     active: null as null | { task: Task; context: string },
     error: "",
+    copied: false,
   }
 
   const rpc = async (method: string, input: Record<string, unknown> = {}) => {
@@ -86,6 +88,29 @@ export default plugin.defineWindow((ctx) => {
     }
   }
 
+  const refreshTasks = async () => {
+    if (!state.signedIn) return
+    try {
+      state.tasks = (await rpc("tasks.list")).tasks as Task[]
+      state.error = ""
+    } catch (error) {
+      state.error = error instanceof Error ? error.message : "Could not load tasks"
+    } finally {
+      changed.Fire()
+    }
+  }
+
+  const copyCode = () => {
+    if (!state.device?.userCode) return
+    System.CopyText(state.device.userCode)
+    state.copied = true
+    changed.Fire()
+    setTimeout(() => {
+      state.copied = false
+      changed.Fire()
+    }, 1400)
+  }
+
   const startTask = async (task: Task) => {
     try {
       const result = await rpc("tasks.start", { taskId: task.id })
@@ -121,9 +146,22 @@ export default plugin.defineWindow((ctx) => {
           return ui.col({ pad: 16, gap: 10 }, [
             ui.text("Approve this device", { size: 14, weight: "semibold" }),
             ui.text("1. Open the Devcrew device page:", { size: 12, color: "text-weak" }),
-            ui.markdown({ source: `[${state.device.verificationUrl}](${state.device.verificationUrl})`, selectable: true }),
+            ui.text(state.device.verificationUrl, { size: 11, color: "text-weak", selectable: true }),
+            ui.row({ gap: 8 }, [
+              ui.button({
+                text: "Open device page",
+                size: "small",
+                onPress: view.Handler(() => System.OpenExternal(state.device!.verificationUrl)),
+              }),
+              ui.button({
+                text: "Copy code",
+                size: "small",
+                variant: "ghost",
+                onPress: view.Handler(copyCode),
+              }),
+            ]),
             ui.text("2. Sign in if asked, then enter this code:", { size: 12, color: "text-weak" }),
-            ui.text(state.device.userCode || "Waiting for code…", { size: 20, weight: "bold" }),
+            ui.text(state.copied ? `${state.device.userCode}  ·  Copied` : state.device.userCode || "Waiting for code…", { size: 20, weight: "bold" }),
             ui.text("3. Approve the device, then return here.", { size: 12, color: "text-weak" }),
             ui.row({ gap: 8 }, [
               ui.button({
@@ -159,10 +197,15 @@ export default plugin.defineWindow((ctx) => {
       return ui.col({ pad: 16, gap: 10 }, [
         ui.row({ justify: "between", align: "center" }, [
           ui.text("Devcrew", { size: 14, weight: "semibold" }),
-          ui.button({ text: "Sign out", size: "small", variant: "ghost", onPress: view.Handler(() => { void signOut() }) }),
+          ui.row({ gap: 6 }, [
+            ui.button({ text: "Refresh", size: "small", onPress: view.Handler(() => { void refreshTasks() }) }),
+            ui.button({ text: "Sign out", size: "small", variant: "ghost", onPress: view.Handler(() => { void signOut() }) }),
+          ]),
         ]),
         ui.text(state.user?.email ?? "", { size: 11, color: "text-weak" }),
-        ui.text(`${state.tasks.length} assigned task${state.tasks.length === 1 ? "" : "s"}`, { size: 11, color: "text-weak" }),
+        state.tasks.length === 0
+          ? ui.text("No assigned tasks. Assign one in Devcrew, then click Refresh.", { size: 12, color: "text-weak" })
+          : ui.text(`${state.tasks.length} assigned task${state.tasks.length === 1 ? "" : "s"}`, { size: 11, color: "text-weak" }),
         ...state.tasks.slice(0, 40).map((task) => ui.button({
           text: `${task.title} · ${task.projectName || task.workspaceName}`,
           size: "small",

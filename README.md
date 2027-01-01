@@ -95,3 +95,7 @@ gui/init.ts       Devcrew side panel
 ## Status
 
 This is an early plugin. The OpenCode GUI plugin API is experimental and may change between releases.
+
+## Task list
+
+After sign-in, the panel lists tasks assigned to you. If you assign yourself a task in Devcrew while OpenCode is open, click **Refresh** in the panel. Use **Sign out** to clear the device token.
