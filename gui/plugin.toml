@@ -1,7 +1,7 @@
 ﻿#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
 id = "devcrew"
 name = "Devcrew"
-version = "0.1.2"
+version = "0.2.0"
 contract = "1.22"
 entry = "init.ts"
 description = "Devcrew tasks, context and feedback inside OpenCode"
@@ -9,4 +9,5 @@ capabilities = ["server-rpc"]
 
 [[stores]]
 name = "devcrew"
+
 

@@ -43,12 +43,14 @@ The plugin stores the resulting device token in OpenCode plugin storage. It is n
 
 ## What it does
 
-- Shows your assigned tasks across Devcrew workspaces
-- Displays task title, project, workspace, status and priority
+- Shows your assigned tasks for the workspace you pick at the top of the panel
+- Groups tasks by priority and shows status, project, feature, due date, subtask and comment counts
+- Opens any task in a drawer that overlays the list, with brief, discussion and task context
+- Refreshes automatically every 45 seconds and on demand
 - Starts a task by assigning it to you when it has no assignee
 - Loads the task brief, parent brief, recent discussion and structured API request/response payloads
-- Shows the branch name the task should use: `agent/<shortTaskId>`
-- Posts comments back to the task
+- Shows and copies the branch name the task should use: `agent/<shortTaskId>`
+- Posts comments back to the task, including comments from sibling subtasks
 - Signs out and clears the stored token
 
 The short task ID shown in Devcrew is the first 8 characters of the task UUID. The branch name uses the same value, for example:
@@ -98,4 +100,6 @@ This is an early plugin. The OpenCode GUI plugin API is experimental and may cha
 
 ## Task list
 
-After sign-in, the panel lists tasks assigned to you. If you assign yourself a task in Devcrew while OpenCode is open, click **Refresh** in the panel. Use **Sign out** to clear the device token.
+After sign-in, the panel lists tasks assigned to you in the selected workspace. Use the workspace dropdown at the top to switch workspaces, the search field to filter, and the refresh button to reload. If you assign yourself a task in Devcrew while OpenCode is open, it appears within a minute or when you refresh.
+
+Clicking a task opens it in a drawer. **Start task** assigns the task to you if it is unassigned and reloads its context. **Show task context** displays the text the agent should read before working. Use **Sign out** in the panel header to clear the device token.

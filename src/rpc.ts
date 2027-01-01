@@ -10,6 +10,7 @@ const object = (properties: Record<string, unknown>, required: string[] = []) =>
 const string = { type: "string" }
 const number = { type: "number" }
 const boolean = { type: "boolean" }
+const nullableString = { type: ["string", "null"] }
 const array = (items: unknown) => ({ type: "array", items })
 
 const user = object({
@@ -18,10 +19,23 @@ const user = object({
   email: string,
 }, ["id", "name", "email"])
 
+const workspace = object({
+  id: string,
+  name: string,
+  accountName: string,
+  role: string,
+}, ["id", "name"])
+
 const task = object({
   id: string,
+  shortId: string,
   title: string,
   description: string,
+  featureName: string,
+  projectId: string,
+  projectName: string,
+  workspaceId: string,
+  workspaceName: string,
   status: object({
     id: string,
     name: string,
@@ -29,13 +43,24 @@ const task = object({
     color: string,
   }),
   priority: string,
-  assigneeName: { type: ["string", "null"] },
-  projectId: string,
-  projectName: string,
-  workspaceId: string,
-  workspaceName: string,
-  branch: { type: ["string", "null"] },
-}, ["id", "title", "projectId"])
+  assigneeName: nullableString,
+  dueDate: nullableString,
+  commentCount: number,
+  subtaskCount: number,
+  subtaskDoneCount: number,
+  blocked: boolean,
+  plannerFlag: string,
+  branch: nullableString,
+}, ["id", "shortId", "title", "projectId", "workspaceId"])
+
+const comment = object({
+  id: string,
+  authorName: string,
+  authorKind: string,
+  body: string,
+  createdAt: string,
+  taskTitle: string,
+}, ["id", "body"])
 
 export const DevcrewRpc = Rpc.define({
   id: "devcrew",
@@ -74,11 +99,26 @@ export const DevcrewRpc = Rpc.define({
       output: object({ ok: boolean }, ["ok"]),
       errors: {},
     },
-    "tasks.list": {
+    "workspaces.list": {
       input: object({}),
+      output: object({ workspaces: array(workspace) }, ["workspaces"]),
+      errors: {},
+    },
+    "tasks.list": {
+      input: object({ workspaceId: string }),
       output: object({
         tasks: array(task),
-      }, ["tasks"]),
+        refreshedAt: string,
+      }, ["tasks", "refreshedAt"]),
+      errors: {},
+    },
+    "tasks.get": {
+      input: object({ taskId: string }, ["taskId"]),
+      output: object({
+        task,
+        context: string,
+        comments: array(comment),
+      }, ["task", "context", "comments"]),
       errors: {},
     },
     "tasks.start": {
