@@ -31,7 +31,11 @@ export default plugin.defineWindow((ctx) => {
   const rpc = async (method: string, input: Record<string, unknown> = {}) => {
     const result = await Server.RpcAsync("devcrew", method, input)
     if (!result.ok) throw new Error(String(result.error ?? "Devcrew request failed"))
-    return result.json as Record<string, unknown>
+    const body = result.json as Record<string, unknown> | undefined
+    const output = body && typeof body.output === 'object' && body.output !== null
+      ? body.output as Record<string, unknown>
+      : body
+    return (output ?? {}) as Record<string, unknown>
   }
 
   const refresh = async () => {
@@ -116,13 +120,28 @@ export default plugin.defineWindow((ctx) => {
         if (state.device) {
           return ui.col({ pad: 16, gap: 10 }, [
             ui.text("Approve this device", { size: 14, weight: "semibold" }),
-            ui.text(`Code: ${state.device.userCode}`, { size: 18, weight: "bold" }),
-            ui.text(state.device.verificationUrl, { size: 11, color: "text-weak" }),
-            ui.button({
-              text: "I approved it",
-              size: "small",
-              onPress: view.Handler(() => { void poll() }),
-            }),
+            ui.text("1. Open the Devcrew device page:", { size: 12, color: "text-weak" }),
+            ui.markdown({ source: `[${state.device.verificationUrl}](${state.device.verificationUrl})`, selectable: true }),
+            ui.text("2. Sign in if asked, then enter this code:", { size: 12, color: "text-weak" }),
+            ui.text(state.device.userCode || "Waiting for code…", { size: 20, weight: "bold" }),
+            ui.text("3. Approve the device, then return here.", { size: 12, color: "text-weak" }),
+            ui.row({ gap: 8 }, [
+              ui.button({
+                text: "I approved it",
+                size: "small",
+                onPress: view.Handler(() => { void poll() }),
+              }),
+              ui.button({
+                text: "Back",
+                size: "small",
+                variant: "ghost",
+                onPress: view.Handler(() => {
+                  state.device = null
+                  state.error = ""
+                  changed.Fire()
+                }),
+              }),
+            ]),
             state.error ? ui.text(state.error, { size: 11, color: "status-danger" }) : null,
           ].filter(Boolean))
         }

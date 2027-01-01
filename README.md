@@ -32,9 +32,12 @@ OpenCode Desktop asks for approval before enabling a GUI plugin.
 ## Sign in
 
 1. Click **Sign in to Devcrew** in the Devcrew panel.
-2. The panel shows a device code and a link to `https://clouddevcrew.com/device`.
-3. Open the link, enter the code, and approve the device.
-4. Return to OpenCode and click **I approved it**.
+2. The panel shows a device code and the link `https://clouddevcrew.com/device`.
+3. Open that link in your browser. If you are not signed in to Devcrew, sign in first.
+4. Enter the code from the panel and click **Approve device**.
+5. Return to OpenCode and click **I approved it**.
+
+Use **Back** in the panel to return to the first step and start over. If the link or code is missing, click **Back** and try **Sign in to Devcrew** again.
 
 The plugin stores the resulting device token in OpenCode plugin storage. It is not written to `opencode.json` and never contains your Devcrew password.
 
