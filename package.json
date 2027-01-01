@@ -1,0 +1,41 @@
+{
+  "name": "@devcrew/opencode-plugin",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Devcrew tasks, context and feedback inside OpenCode Desktop",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matechcode/clouddevcrew_plugin_opencode.git"
+  },
+  "homepage": "https://github.com/matechcode/clouddevcrew_plugin_opencode",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "devcrew",
+    "tasks"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./rpc": "./src/rpc.ts",
+    "./gui-experimental": "./gui/plugin.toml"
+  },
+  "files": [
+    "src",
+    "gui",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck:server": "tsc --noEmit --target es2022 --module nodenext --moduleResolution nodenext --skipLibCheck src/index.ts src/rpc.ts",
+    "typecheck:gui": "tsc --noEmit -p gui/tsconfig.json",
+    "typecheck": "npm run typecheck:server && npm run typecheck:gui"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.7.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

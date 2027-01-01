@@ -1,0 +1,94 @@
+# Devcrew for OpenCode
+
+Connect OpenCode Desktop to your [Devcrew](https://clouddevcrew.com) account.
+
+See your assigned tasks in a side panel, choose one to work on, load its context into OpenCode, and post comments without switching to the web app.
+
+## Requirements
+
+- OpenCode Desktop with the experimental GUI plugin API
+- A Devcrew account
+- Node.js 20+ for local development
+
+## Install
+
+```bash
+opencode plugin add github:matechcode/clouddevcrew_plugin_opencode
+```
+
+Then open OpenCode Desktop, open the **Devcrew** panel, and sign in.
+
+If the command is not available, add the package to your global `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["github:matechcode/clouddevcrew_plugin_opencode"]
+}
+```
+
+OpenCode Desktop asks for approval before enabling a GUI plugin.
+
+## Sign in
+
+1. Click **Sign in to Devcrew** in the Devcrew panel.
+2. The panel shows a device code and a link to `https://clouddevcrew.com/device`.
+3. Open the link, enter the code, and approve the device.
+4. Return to OpenCode and click **I approved it**.
+
+The plugin stores the resulting device token in OpenCode plugin storage. It is not written to `opencode.json` and never contains your Devcrew password.
+
+## What it does
+
+- Shows your assigned tasks across Devcrew workspaces
+- Displays task title, project, workspace, status and priority
+- Starts a task by assigning it to you when it has no assignee
+- Loads the task brief, parent brief, recent discussion and structured API request/response payloads
+- Shows the branch name the task should use: `agent/<shortTaskId>`
+- Posts comments back to the task
+- Signs out and clears the stored token
+
+The short task ID shown in Devcrew is the first 8 characters of the task UUID. The branch name uses the same value, for example:
+
+```text
+task:   #3f3936a2
+branch: agent/3f3936a2
+```
+
+## Development
+
+```bash
+git clone https://github.com/matechcode/clouddevcrew_plugin_opencode.git
+cd clouddevcrew_plugin_opencode
+npm install
+npm run typecheck
+```
+
+Load the local directory in `opencode.jsonc`:
+
+```jsonc
+{
+  "plugins": ["/absolute/path/to/clouddevcrew_plugin_opencode"]
+}
+```
+
+The package contains:
+
+```text
+src/index.ts      server part: Devcrew API, device auth, RPC
+src/rpc.ts        shared RPC contract
+gui/plugin.toml   OpenCode Desktop GUI manifest
+gui/init.ts       Devcrew side panel
+```
+
+## Security
+
+- Device authorization only; no password or API key is stored in config
+- The bearer token is stored in OpenCode plugin storage
+- Tokens can be revoked from the Devcrew account later
+- The plugin only reads tasks the signed-in user can already access
+- API payload headers such as `Authorization` and `Cookie` are redacted by Devcrew
+
+## Status
+
+This is an early plugin. The OpenCode GUI plugin API is experimental and may change between releases.
